@@ -7,7 +7,7 @@
 , nodejs_22
 , makeWrapper
 , source
-, npmDepsHash ? "sha256-fpuicjhioNDqtXsLCryjaI90Wk5abhHAiX6mysmWdSg="
+, npmDepsHash ? "sha256-SMCQ04yQHY1cs9hD0oWEOGOWePEHYKxqYzV5XbN7umA="
 }:
 
 let
