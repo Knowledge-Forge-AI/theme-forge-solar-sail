@@ -2,7 +2,7 @@
 
 Deterministic theme compiler, library, and `tfss` CLI for Tailwind CSS v4 and shadcn/ui application theming. Sibling engine to Theme Forge Stellar Loom.
 
-This source describes version 0.3.0.
+This source describes version 0.4.0.
 
 ## Overview
 
