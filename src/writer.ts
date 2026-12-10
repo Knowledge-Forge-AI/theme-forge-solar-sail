@@ -2,34 +2,24 @@ import { lstat, mkdir, open, readdir, rename, rmdir, unlink } from "node:fs/prom
 import { dirname, isAbsolute, join, parse, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { Stats } from "node:fs";
+import {
+  FilesystemSafetyError,
+  preflightMemberPaths as preflightOdysseusMemberPaths,
+  validateMemberPath as validateOdysseusMemberPath,
+} from "./vendor/odysseus/member-path.js";
 
-export class FilesystemSafetyError extends Error {
-  constructor(message: string, readonly code = "FILESYSTEM_SAFETY_ERROR") { super(message); this.name = "FilesystemSafetyError"; }
-}
+export { FilesystemSafetyError };
 const fail = (message: string, code: string): never => { throw new FilesystemSafetyError(message, code); };
 const same = (a: Stats, b: Stats) => a.dev === b.dev && a.ino === b.ino && a.isDirectory() === b.isDirectory();
 type Owned = { path: string; stat: Stats };
 
+const MEMBER_PATH_POLICY = { preset: "solar-sail", lockFileName: ".tfss-write-lock" } as const;
+
 export function validateMemberPath(path: string): void {
-  if (typeof path !== "string" || !path || isAbsolute(path) || /[\\:\x00-\x1f\x7f]/.test(path)) fail("Invalid package member path", "INVALID_MEMBER_PATH");
-  for (const part of path.split("/")) {
-    if (!part || part === "." || part === ".." || /[. ]$/.test(part) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part) || part === ".tfss-write-lock") fail("Unsafe package member component", "INVALID_MEMBER_PATH");
-  }
+  validateOdysseusMemberPath(path, MEMBER_PATH_POLICY);
 }
 export function preflightMemberPaths(files: ReadonlyMap<string, string | Uint8Array>): void {
-  if (!(files instanceof Map) || files.size === 0) fail("Expected a nonempty file Map", "INVALID_FILE_MAP");
-  const seen = new Map<string, string>();
-  for (const [path, content] of files) {
-    validateMemberPath(path);
-    if (typeof content !== "string" && !(content instanceof Uint8Array)) fail("Invalid file content", "INVALID_FILE_MAP");
-    const key = path.normalize("NFC").toLowerCase();
-    if (seen.has(key)) fail("Case or Unicode path collision", path.normalize("NFC") === seen.get(key)?.normalize("NFC") ? "NORMALIZATION_COLLISION" : "CASE_COLLISION");
-    seen.set(key, path);
-  }
-  for (const key of seen.keys()) {
-    const parts = key.split("/"); parts.pop();
-    while (parts.length) { if (seen.has(parts.join("/"))) fail("File/directory prefix conflict", "PREFIX_CONFLICT"); parts.pop(); }
-  }
+  preflightOdysseusMemberPaths(files, MEMBER_PATH_POLICY);
 }
 async function existing(path: string): Promise<Stats | undefined> {
   try { return await lstat(path); } catch (e: any) {
