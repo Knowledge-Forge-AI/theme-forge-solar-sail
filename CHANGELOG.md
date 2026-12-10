@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0]
+
 - Use the vendored Theme Forge Odysseus 0.1.0 library (`src/vendor/odysseus`,
   pinned by `VENDOR.json`) for color contrast, canonical JSON and digests,
   member path checks, license text, safe JSON parsing, font-stack checks and
