@@ -5,6 +5,17 @@ All notable changes to `@knowledge-forge-ai/theme-forge-solar-sail` will be docu
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+- Use the vendored Theme Forge Odysseus 0.1.0 library (`src/vendor/odysseus`,
+  pinned by `VENDOR.json`) for color contrast, canonical JSON and digests,
+  member path checks, license text, safe JSON parsing, font-stack checks and
+  the paired-v2 profile core. Generated packages, digests and error messages
+  are unchanged.
+- The syntax palette types (`ProfileSyntaxModel` and its parts) are now the
+  shared Odysseus types, which add Stellar Loom's optional
+  `activeTabIndicator` chrome role.
+
 ## [0.3.0]
 
 - Keep compiler descriptors, generated provenance and tfss --version consistent with the package version.

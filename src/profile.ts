@@ -1,4 +1,13 @@
-import { createHash } from "node:crypto";
+import { compareLocaleEn, serializePretty, sha256Hex, sortKeysRebuild } from "./vendor/odysseus/canonical.js";
+import type {
+  CodeChromePalette,
+  CodeChromeRoleColors,
+  CodeDiffPalette,
+  CodeDiffRoleColors,
+  SyntaxCategoryColors,
+  SyntaxCategoryPalette,
+  SyntaxPaletteModel,
+} from "./vendor/odysseus/syntax-palette.js";
 import { assertSafeData, parseThemeJson } from "./input.js";
 import { validateThemeSpecification, isValidCssLength, isValidColor } from "./validator.js";
 import type {
@@ -460,16 +469,7 @@ export interface BoundPairedProfile {
  * Canonicalizes a profile object into a deterministic JSON string with sorted keys.
  */
 export function canonicalizeProfile(obj: unknown): string {
-  function sortKeys(val: unknown): unknown {
-    if (val === null || typeof val !== "object") return val;
-    if (Array.isArray(val)) return val.map(sortKeys);
-    const sorted: Record<string, unknown> = {};
-    for (const key of Object.keys(val).sort((a, b) => a.localeCompare(b, "en"))) {
-      sorted[key] = sortKeys((val as Record<string, unknown>)[key]);
-    }
-    return sorted;
-  }
-  return JSON.stringify(sortKeys(obj), null, 2) + "\n";
+  return serializePretty(sortKeysRebuild(obj, compareLocaleEn, "assign"));
 }
 
 function deepFreezeProfile<T>(value: T): T {
@@ -522,10 +522,10 @@ function createBoundProfileInstance(
       assertValidPairedProfile(mutated);
 
       const newNormalizedJson = canonicalizeProfile(mutated);
-      const newNormalizedSha256 = createHash("sha256").update(newNormalizedJson).digest("hex");
+      const newNormalizedSha256 = sha256Hex(newNormalizedJson);
 
       return createBoundProfileInstance(mutated, {
-        rawSourceSha256: createHash("sha256").update(newNormalizedJson).digest("hex"),
+        rawSourceSha256: sha256Hex(newNormalizedJson),
         parentSourceSha256: provenance.rawSourceSha256,
         normalizedSha256: newNormalizedSha256,
         verificationStatus: "transformed",
@@ -551,7 +551,7 @@ export function bindSourceProfile(
   options?: BindSourceProfileOptions
 ): BoundPairedProfile {
   const rawBytes = typeof source === "string" ? Buffer.from(source, "utf8") : Buffer.from(source);
-  const rawSourceSha256 = createHash("sha256").update(rawBytes).digest("hex");
+  const rawSourceSha256 = sha256Hex(rawBytes);
 
   if (options?.expectedSha256) {
     const expected = options.expectedSha256.startsWith("sha256:")
@@ -570,7 +570,7 @@ export function bindSourceProfile(
   const profile: PairedProfile = parsed;
 
   const normalizedJson = canonicalizeProfile(profile);
-  const normalizedSha256 = createHash("sha256").update(normalizedJson).digest("hex");
+  const normalizedSha256 = sha256Hex(normalizedJson);
 
   return createBoundProfileInstance(profile, {
     rawSourceSha256,
@@ -598,7 +598,7 @@ export function fromUnverifiedProfile(
     : "";
 
   const normalizedJson = canonicalizeProfile(profile);
-  const normalizedSha256 = createHash("sha256").update(normalizedJson).digest("hex");
+  const normalizedSha256 = sha256Hex(normalizedJson);
 
   return createBoundProfileInstance(profile, {
     rawSourceSha256: cleanAsserted,
@@ -613,72 +613,15 @@ export function fromUnverifiedProfile(
 // Syntax Palette Model Mapping (Preserved for Stellar Loom syntax compilation)
 // ============================================================================
 
-export interface ProfileSyntaxCategoryColors {
-  comment: string;
-  string: string;
-  number: string;
-  constant: string;
-  keyword: string;
-  function: string;
-  type: string;
-  variable: string;
-  punctuation: string;
-  tag: string;
-  attribute: string;
-}
-
-export interface ProfileSyntaxCategoryPalette {
-  light: ProfileSyntaxCategoryColors;
-  dark: ProfileSyntaxCategoryColors;
-}
-
-export interface ProfileChromeRoleColors {
-  background: string;
-  foreground: string;
-  border: string;
-  focus: string;
-  tabBarBackground: string;
-  tabBarBorder: string;
-  activeTabBackground: string;
-  activeTabForeground: string;
-  activeTabBorder: string;
-  terminalTitlebarBackground: string;
-  terminalTitlebarForeground: string;
-  copyButtonForeground: string;
-  copyButtonBorder: string;
-  tooltipSuccessBackground: string;
-  tooltipSuccessForeground: string;
-}
-
-export interface ProfileChromePalette {
-  light: ProfileChromeRoleColors;
-  dark: ProfileChromeRoleColors;
-}
-
-export interface ProfileDiffRoleColors {
-  inserted?: string | undefined;
-  deleted?: string | undefined;
-  marked?: string | undefined;
-  insertedBackground?: string | undefined;
-  deletedBackground?: string | undefined;
-  markedBackground?: string | undefined;
-}
-
-export interface ProfileDiffPalette {
-  light: ProfileDiffRoleColors;
-  dark: ProfileDiffRoleColors;
-}
-
-export interface ProfileSyntaxModel {
-  syntax: ProfileSyntaxCategoryPalette;
-  chrome?: Partial<ProfileChromePalette> | undefined;
-  diffs?: Partial<ProfileDiffPalette> | undefined;
-  copy?: ("standard" | "minimal") | undefined;
-  frame?: ("editor" | "terminal" | "plain") | undefined;
-  tabs?: {
-    activeIndicator?: ("top" | "bottom" | "border" | "accent") | undefined;
-  } | undefined;
-}
+// The syntax palette model is shared with Stellar Loom through Theme Forge
+// Odysseus. Loom's chrome roles add the optional activeTabIndicator.
+export type ProfileSyntaxCategoryColors = SyntaxCategoryColors;
+export type ProfileSyntaxCategoryPalette = SyntaxCategoryPalette;
+export type ProfileChromeRoleColors = CodeChromeRoleColors;
+export type ProfileChromePalette = CodeChromePalette;
+export type ProfileDiffRoleColors = CodeDiffRoleColors;
+export type ProfileDiffPalette = CodeDiffPalette;
+export type ProfileSyntaxModel = SyntaxPaletteModel;
 
 /**
  * Maps a shared declarative profile to a SyntaxPaletteModel compatible with

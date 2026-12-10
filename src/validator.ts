@@ -6,6 +6,14 @@ import {
   type PackageMetadata,
 } from "./types.js";
 import { assertSafeData, SafeDataError } from "./input.js";
+import {
+  contrastRatio,
+  parseHexColor as odysseusParseHexColor,
+  relativeLuminance as odysseusRelativeLuminance,
+} from "./vendor/odysseus/color.js";
+import { isValidFontStack } from "./vendor/odysseus/font-stack.js";
+
+export { isValidFontStack };
 
 const MANDATORY_ROLES: (keyof ColorTokens)[] = [
   "background",
@@ -92,45 +100,15 @@ const SEMVER_REGEX = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d
 const PACKAGE_NAME_REGEX = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 
 export function parseHexColor(hex: string): [number, number, number] | null {
-  const trimmed = hex.trim();
-  const match6 = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(trimmed);
-  if (match6) {
-    return [
-      parseInt(match6[1]!, 16),
-      parseInt(match6[2]!, 16),
-      parseInt(match6[3]!, 16),
-    ];
-  }
-  const match3 = /^#?([a-f\d])([a-f\d])([a-f\d])$/i.exec(trimmed);
-  if (match3) {
-    return [
-      parseInt(match3[1]! + match3[1]!, 16),
-      parseInt(match3[2]! + match3[2]!, 16),
-      parseInt(match3[3]! + match3[3]!, 16),
-    ];
-  }
-  return null;
+  return odysseusParseHexColor(hex, "strict");
 }
 
-export function relativeLuminance([r, g, b]: [number, number, number]): number {
-  const [rs, gs, bs] = [r / 255, g / 255, b / 255].map((c) =>
-    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
-  );
-  return 0.2126 * rs! + 0.7152 * gs! + 0.0722 * bs!;
+export function relativeLuminance(rgb: [number, number, number]): number {
+  return odysseusRelativeLuminance(rgb, 0.03928);
 }
 
 export function calculateContrastRatio(colorA: string, colorB: string): number | null {
-  if (hasAlphaChannel(colorA) || hasAlphaChannel(colorB)) {
-    return null;
-  }
-  const rgbA = parseHexColor(colorA);
-  const rgbB = parseHexColor(colorB);
-  if (!rgbA || !rgbB) return null;
-  const l1 = relativeLuminance(rgbA);
-  const l2 = relativeLuminance(rgbB);
-  const lighter = Math.max(l1, l2);
-  const darker = Math.min(l1, l2);
-  return (lighter + 0.05) / (darker + 0.05);
+  return contrastRatio(colorA, colorB, "strict");
 }
 
 /**
@@ -146,36 +124,6 @@ export function isSeparatedColorFunction(s: string, name: "rgb" | "hsl"): boolea
   return !/[\n\r\u2028\u2029]/.test(inner) && (inner.includes(",") || inner.includes("/"));
 }
 
-function hasAlphaChannel(color: string): boolean {
-  const s = color.trim().toLowerCase();
-  // 4-digit or 8-digit hex has explicit alpha
-  if (/^#(?:[0-9a-f]{4}|[0-9a-f]{8})$/i.test(s)) return true;
-  if (isSeparatedColorFunction(s, "rgb")) {
-    const inside = s.slice(s.indexOf("(") + 1, -1).trim();
-    if (inside.includes(",")) {
-      return inside.split(",").length === 4;
-    }
-    if (inside.includes("/")) {
-      return true;
-    }
-  }
-  if (isSeparatedColorFunction(s, "hsl")) {
-    const inside = s.slice(s.indexOf("(") + 1, -1).trim();
-    if (inside.includes(",")) {
-      return inside.split(",").length === 4;
-    }
-    if (inside.includes("/")) {
-      return true;
-    }
-  }
-  if (/^oklch\(.*\)$/i.test(s)) {
-    const inside = s.slice(s.indexOf("(") + 1, -1).trim();
-    if (inside.includes("/")) {
-      return true;
-    }
-  }
-  return false;
-}
 
 function isValidRgb(s: string): boolean {
   const match = /^rgba?\((.+)\)$/i.exec(s);
@@ -350,24 +298,6 @@ export function isValidCssLength(str: unknown): boolean {
   return s.length <= 64 && Number.isFinite(parseFloat(s)) && /^(?:0|(?:\d+(?:\.\d+)?|\.\d+)(?:rem|px|em|%|pt|vh|vw))$/.test(s);
 }
 
-export function isValidFontStack(str: unknown): boolean {
-  if (typeof str !== "string" || /[\u0000-\u001f\u007f-\u009f]/.test(str)) return false;
-  const s = str.trim();
-  if (!s || s.length > 500) return false;
-  if (/[\r\n\0;\<\>\{\}\\\/\*\@\(\)]/.test(s)) return false;
-
-  const parts = s.split(",");
-  if (parts.length === 0) return false;
-
-  for (const part of parts) {
-    const p = part.trim();
-    if (!p || p.length > 100) return false;
-    if (!/^(?:'[^',]+'|"[^",]+"|[a-zA-Z0-9_-]+(?: [a-zA-Z0-9_-]+)*)$/.test(p)) {
-      return false;
-    }
-  }
-  return true;
-}
 
 function deepFreeze<T>(obj: T): T {
   if (obj !== null && typeof obj === "object") {
