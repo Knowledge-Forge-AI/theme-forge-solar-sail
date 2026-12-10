@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { compareLocaleEn, serializePretty, sha256Hex, sortKeysRebuild } from "./vendor/odysseus/canonical.js";
 import {
   COMPILER_NAME,
   COMPILER_VERSION,
@@ -11,20 +11,11 @@ import {
 import { validateThemeSpecification } from "./validator.js";
 
 export function canonicalizeJson(obj: unknown): string {
-  function sortKeys(val: unknown): unknown {
-    if (val === null || typeof val !== "object") return val;
-    if (Array.isArray(val)) return val.map(sortKeys);
-    const sorted: Record<string, unknown> = {};
-    for (const key of Object.keys(val).sort((a, b) => a.localeCompare(b, "en"))) {
-      sorted[key] = sortKeys((val as Record<string, unknown>)[key]);
-    }
-    return sorted;
-  }
-  return JSON.stringify(sortKeys(obj), null, 2) + "\n";
+  return serializePretty(sortKeysRebuild(obj, compareLocaleEn, "assign"));
 }
 
 export function computeSha256(content: string | Uint8Array): string {
-  return createHash("sha256").update(content).digest("hex");
+  return sha256Hex(content);
 }
 
 function toCssVarName(role: string): string {

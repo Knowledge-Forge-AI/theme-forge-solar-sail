@@ -4,42 +4,8 @@ export const THEME_SCHEMA_VERSION = "tfss.theme-v1";
 export const DESCRIPTOR_SCHEMA_VERSION = "tfss.theme-descriptor-v1";
 export const PROVENANCE_SCHEMA_VERSION = "tfss.package-provenance-v1";
 
-export interface ColorTokens {
-  background: string;
-  foreground: string;
-  card: string;
-  cardForeground: string;
-  popover: string;
-  popoverForeground: string;
-  primary: string;
-  primaryForeground: string;
-  secondary: string;
-  secondaryForeground: string;
-  muted: string;
-  mutedForeground: string;
-  accent: string;
-  accentForeground: string;
-  destructive: string;
-  destructiveForeground: string;
-  border: string;
-  input: string;
-  ring: string;
-  // Optional canonical chart roles (shadcn v4)
-  chart1?: string;
-  chart2?: string;
-  chart3?: string;
-  chart4?: string;
-  chart5?: string;
-  // Optional canonical sidebar roles (shadcn v4)
-  sidebar?: string;
-  sidebarForeground?: string;
-  sidebarPrimary?: string;
-  sidebarPrimaryForeground?: string;
-  sidebarAccent?: string;
-  sidebarAccentForeground?: string;
-  sidebarBorder?: string;
-  sidebarRing?: string;
-}
+export type { ColorTokens } from "./vendor/odysseus/application-colors.js";
+import type { ColorTokens } from "./vendor/odysseus/application-colors.js";
 
 export interface SurfacesConfig {
   radius: string;
