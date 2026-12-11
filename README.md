@@ -103,6 +103,29 @@ const pkg = generateThemePackage({
 });
 ```
 
+## Math and code editor features
+
+Both are off by default. Turn them on in the theme:
+
+```json
+"features": {
+  "math": true,
+  "editor": {
+    "syntax": {
+      "light": { "keyword": "#8d3267", "string": "#126475", "comment": "#625a55" },
+      "dark": { "keyword": "#f1a8cd", "string": "#83d9dd", "comment": "#b9b4ad" }
+    }
+  }
+}
+```
+
+- **Math** adds `math/` to the package: Temml's stylesheet, font and MIT license, the theme's math colors (`math/theme.css`), and `renderMath(tex, { display })` exported as `./math`, which renders MathML with Temml and throws on invalid TeX. The package gains a `temml` dependency.
+- **Code editor** adds `editor/`: CodeMirror 6 colors as CSS custom properties (`editor/theme.css`) and `editorTheme({ EditorView, HighlightStyle, syntaxHighlighting, tags })` exported as `./editor`, which takes the application's own CodeMirror modules, so the package adds no CodeMirror dependency.
+- **Syntax colors** are given per mode for any of `keyword`, `string`, `number`, `constant`, `function`, `type`, `variable`, `comment`, `punctuation`, `tag` and `attribute`; a missing category uses the text color.
+- **Colors** come from Theme Forge Odysseus's math and editor themes, filled from `foreground`, `mutedForeground`, `primary`, `background`, `border`, `ring` and `popover`. Those roles must be hex when a feature is on, and the editor's contrast checks (4.5:1 for text, 3:1 on highlights) fail validation instead of producing an unreadable editor.
+
+Each generated README shows the imports for the features it carries.
+
 ## Boundaries & Limitations
 
 - **Theme Backend Only**: Solar Sail is a deterministic theme backend and compiler. It generates CSS tokens, radius scales, and package envelopes. It does **not** generate arbitrary React/TSX application code or UI component implementations.
