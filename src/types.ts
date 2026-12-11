@@ -6,6 +6,8 @@ export const PROVENANCE_SCHEMA_VERSION = "tfss.package-provenance-v1";
 
 export type { ColorTokens } from "./vendor/odysseus/application-colors.js";
 import type { ColorTokens } from "./vendor/odysseus/application-colors.js";
+import type { ThemeFeatures } from "./features.js";
+export type { ThemeFeatures } from "./features.js";
 
 export interface SurfacesConfig {
   radius: string;
@@ -30,6 +32,7 @@ export interface ThemeSpecification {
   surfaces: SurfacesConfig;
   typography: TypographyConfig;
   sourceProfileSha256?: string;
+  features?: ThemeFeatures;
 }
 
 export interface ThemeDiagnostic {

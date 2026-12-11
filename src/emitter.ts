@@ -18,6 +18,14 @@ import {
 export { writePackageFiles, writeCssFile, FilesystemSafetyError };
 
 import {
+  FEATURES_TYPE_MEMBER,
+  featureDependencies,
+  featureExports,
+  featureFileList,
+  featureFiles,
+  featureReadme,
+} from "./features.js";
+import {
   AGPL_3_LICENSE_TEXT,
   FIRST_PARTY_NOTICE_TEXT,
   COMMERCIAL_LICENSE_TEXT,
@@ -123,7 +131,7 @@ export interface ThemeSpecification {
     fontMono?: string;
   };
   sourceProfileSha256?: string;
-}
+${spec.features ? FEATURES_TYPE_MEMBER : ""}}
 `;
     const inlinedSpecJson = toTsSafeJson(canonicalizeJson(spec));
     files.set(
@@ -186,6 +194,7 @@ export default themeSpec;
         "LICENSE",
         "NOTICE",
         "COMMERCIAL-LICENSE.md",
+        ...(spec.features ? featureFileList(spec.features) : []),
       ]
     : [
         "index.js",
@@ -198,6 +207,7 @@ export default themeSpec;
         "LICENSE",
         "NOTICE",
         "COMMERCIAL-LICENSE.md",
+        ...(spec.features ? featureFileList(spec.features) : []),
       ];
 
   const pkgJson: Record<string, unknown> = {
@@ -217,6 +227,7 @@ export default themeSpec;
       },
       "./styles/*": "./styles/*",
       "./theme.json": "./theme.json",
+      ...(spec.features ? featureExports(spec.features) : {}),
     },
     files: fileList,
     ...(isTs
@@ -224,6 +235,9 @@ export default themeSpec;
           scripts: { build: "tsc" },
           devDependencies: { typescript: "7.0.2" },
         }
+      : {}),
+    ...(spec.features && featureDependencies(spec.features)
+      ? { dependencies: featureDependencies(spec.features) }
       : {}),
     peerDependencies: {
       tailwindcss: "^4.0.0",
@@ -280,8 +294,13 @@ All semantic color tokens (\`--color-primary\`, \`--color-background\`, \`--colo
 ## Overrides
 
 Consumer styles defined after the \`@import\` take precedence following ordinary CSS cascade rules.
-`
+${spec.features ? featureReadme(spec.features, safeImportSpecifier) : ""}`
   );
+
+  // 5b. Optional math and code editor features
+  if (spec.features) {
+    for (const [path, content] of featureFiles(spec.features, spec.palette)) files.set(path, content);
+  }
 
   // 6. Provenance
   const sortedFileRecords = [...files.entries()]

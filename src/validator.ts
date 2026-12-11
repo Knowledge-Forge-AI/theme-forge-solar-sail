@@ -12,6 +12,7 @@ import {
   relativeLuminance as odysseusRelativeLuminance,
 } from "./vendor/odysseus/color.js";
 import { isValidFontStack } from "./vendor/odysseus/font-stack.js";
+import { validateThemeFeatures, type ThemeFeatures } from "./features.js";
 
 export { isValidFontStack };
 
@@ -71,6 +72,7 @@ const ALLOWED_TOP_LEVEL_KEYS = new Set([
   "surfaces",
   "typography",
   "sourceProfileSha256",
+  "features",
 ]);
 
 const ALLOWED_SURFACES_KEYS = new Set(["radius", "borderWidth"]);
@@ -721,6 +723,21 @@ export function validateThemeSpecification(input: unknown): ValidationResult {
     }
   }
 
+  // 11. Features (optional): checked against the clean palette, so only once
+  // the rest of the theme is valid.
+  let cleanFeatures: ThemeFeatures | undefined;
+  if (raw.features !== undefined && errors.length === 0 && cleanLight && cleanDark) {
+    const result = validateThemeFeatures(raw.features, {
+      light: cleanLight as unknown as ColorTokens,
+      dark: cleanDark as unknown as ColorTokens,
+    });
+    for (const issue of result.issues) {
+      errors.push(issue.message);
+      diagnostics.push({ severity: "error", code: issue.code, message: issue.message, path: issue.path });
+    }
+    cleanFeatures = result.features;
+  }
+
   const valid = errors.length === 0;
 
   let specification: ThemeSpecification | undefined;
@@ -746,6 +763,7 @@ export function validateThemeSpecification(input: unknown): ValidationResult {
       ...(typeof raw.sourceProfileSha256 === "string"
         ? { sourceProfileSha256: raw.sourceProfileSha256 }
         : {}),
+      ...(cleanFeatures !== undefined ? { features: cleanFeatures } : {}),
     };
 
     specification = deepFreeze(spec);
