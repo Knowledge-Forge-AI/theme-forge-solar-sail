@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Add optional math and code editor features. A theme turns them on with
+  `features: { math: true, editor: { syntax: { light, dark } } }`; a theme
+  without `features` generates exactly what it did before. Math ships
+  Temml's stylesheet, font and MIT license, the theme's math colors and a
+  `renderMath` module (exported as `./math`) that throws on invalid TeX, and
+  adds a `temml` dependency. The editor ships CodeMirror 6 colors as CSS
+  custom properties and an `editorTheme` module (exported as `./editor`)
+  that takes the application's own CodeMirror modules. Syntax colors are
+  given in the theme; missing categories use the text color. The palette
+  roles a feature reads must be hex, and editor contrast fails validation
+  closed.
+- Vendor Theme Forge Odysseus `e438013`, which adds the shared feature
+  themes and modules.
+
 ## [0.4.0]
 
 - Use the vendored Theme Forge Odysseus 0.1.0 library (`src/vendor/odysseus`,
