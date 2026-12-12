@@ -20,6 +20,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   closed.
 - Vendor Theme Forge Odysseus `e438013`, which adds the shared feature
   themes and modules.
+- Add the optional surface material sidecar. `generateMaterialSidecar` and
+  `compileMaterialSidecar` turn per-mode material intent (panel and border
+  alpha, blur, saturation, reduced transparency) into a `tfss.material-v1`
+  sidecar, a descriptor and CSS, bound to the compiled theme's input and
+  output digests. `compilePairedV2SolarMaterial` does the same for a
+  paired-v2 profile's `material` group and records a mapping receipt. The
+  base paired-v2 mapping still reports material as unsupported, and themes
+  and profiles without material generate exactly what they did before.
+- Vendor Theme Forge Odysseus `3f59cac`, which adds the optional `material`
+  group to the paired-v2 profile core.
 
 ## [0.4.0]
 

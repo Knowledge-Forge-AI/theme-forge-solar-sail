@@ -128,6 +128,19 @@ export {
   type BindSourceProfileOptionsV2,
 } from "./bound.js";
 
+// Separate Solar material sidecar integration; the base target mapping/report
+// remains unchanged and continues to classify material as unsupported.
+export {
+  PAIRED_SOLAR_MATERIAL_RECEIPT_SCHEMA,
+  PAIRED_SOLAR_MATERIAL_ADAPTER_NAME,
+  PAIRED_SOLAR_MATERIAL_ADAPTER_VERSION,
+  compilePairedV2SolarMaterial,
+  type PairedV2SolarMaterialOptions,
+  type SolarMaterialLeafEffectV1,
+  type SolarMaterialMappingReceiptV1,
+  type PairedV2SolarMaterialResult,
+} from "./solar-material.js";
+
 // Errors & Instance-Independent Classifier
 export {
   ERROR_CODES,

@@ -9,7 +9,7 @@ import { PAIRED_V2_ADAPTER_NAME, PAIRED_V2_ADAPTER_VERSION, type PairedProfileV2
 
 export const NEUTRAL_TO_SOLAR_COLOR_MAP: Readonly<Record<string,keyof ColorTokens>> = Object.freeze({canvas:"background",canvasText:"foreground",surface:"card",surfaceText:"cardForeground",elevatedSurface:"popover",elevatedSurfaceText:"popoverForeground",primaryAction:"primary",primaryActionText:"primaryForeground",secondaryAction:"secondary",secondaryActionText:"secondaryForeground",mutedSurface:"muted",mutedText:"mutedForeground",highlight:"accent",highlightText:"accentForeground",danger:"destructive",dangerText:"destructiveForeground",border:"border",fieldBorder:"input",focus:"ring"});
 export const SOLAR_TO_NEUTRAL_COLOR_MAP: Readonly<Record<string,string>> = Object.freeze(Object.fromEntries(Object.entries(NEUTRAL_TO_SOLAR_COLOR_MAP).map(([a,b])=>[b,a])));
-const groups=["color","typography","radius","spacing","elevation","focus","code","reading","navigation"];
+const BASE_GROUPS=["color","typography","radius","spacing","elevation","focus","code","reading","navigation"] as const;
 export function semanticLeaves(node: unknown, prefix=""): Array<{path:string,value:unknown}> {
  if(node && typeof node==="object") return Object.entries(node).sort(([a],[b])=>compareUtf8Keys(a,b)).flatMap(([k,v])=>semanticLeaves(v,prefix?`${prefix}.${k}`:k));
  return [{path:prefix,value:node}];
@@ -25,7 +25,9 @@ function project(profile:PairedProfileV2,target:"solar-sail"|"stellar-loom",opti
  assertValidPairedProfileV2(profile);
  if(target!=="solar-sail"&&target!=="stellar-loom")bad("Unknown target");
  optionsCheck(options,target==="solar-sail"?["sourceProfileSha256"]:["catalog","tokenSetKey","primaryFamily","secondaryFamily","defaultAccent","familyBindings"]);
- const entries=semanticLeaves(profile).filter(x=>groups.includes(x.path.split(".")[0]!)||x.path.startsWith("targetOverrides.")&&x.path!=="targetOverrides.version").map(x=>({sourcePath:x.path,sourceValue:x.value,classification:"unsupported",reason:"No native representation in this adapter"}) as MappingReportEntryV2);
+ const groups:readonly string[]=profile.material===undefined?BASE_GROUPS:[...BASE_GROUPS,"material"];
+ const materialReason=target==="solar-sail"?"No native Solar Sail surface material representation; authored material remains unsupported":"Stellar Loom v2 has no surface material, alpha, blur, saturation, or reduced-transparency representation; authored material remains unsupported";
+ const entries=semanticLeaves(profile).filter(x=>groups.includes(x.path.split(".")[0]!)||x.path.startsWith("targetOverrides.")&&x.path!=="targetOverrides.version").map(x=>({sourcePath:x.path,sourceValue:x.value,classification:"unsupported",reason:x.path.startsWith("material.")?materialReason:"No native representation in this adapter"}) as MappingReportEntryV2);
  const byPath=new Map(entries.map(e=>[e.sourcePath,e]));const destinations=new Map<string,MappingReportEntryV2>();
  const normalizedDestinations=new Map<string,boolean>();
  const overriddenLeaves=new Set<MappingReportEntryV2>();
@@ -105,7 +107,7 @@ function project(profile:PairedProfileV2,target:"solar-sail"|"stellar-loom",opti
  }
  // Count only defaults still present in the final projection, never source-derived effects.
  const generatedDefaults=defaults.filter(d=>!destinations.has(d.targetPath));
- const capableGroups=target==="solar-sail"?["color","typography","radius","elevation","focus"]:groups.filter(g=>g!=="navigation");
+ const capableGroups=target==="solar-sail"?["color","typography","radius","elevation","focus"]:groups.filter(g=>g!=="navigation"&&g!=="material");
  const canonical=canonicalizeProfileV2(profile);const count=(s:string)=>entries.filter(e=>e.classification===s).length;
  const report:MappingReportV2={schema:"tf-paired-mapping-report-v2",target,profileName:profile.name,profileVersion:profile.version,sourceSha256:source??computeRawSourceSha256(canonical),sourceVerification,canonicalDigest:computeCanonicalDigestV2(canonical),adapter:{name:PAIRED_V2_ADAPTER_NAME,version:PAIRED_V2_ADAPTER_VERSION},compiler:{name:target==="solar-sail"?COMPILER_NAME:"tfsl.theme-compiler-v2-catalog",version:target==="solar-sail"?COMPILER_VERSION:"catalog-1"},options:copy(options),entries,defaults:generatedDefaults,groups:groups.map(group=>({group,applicable:capableGroups.includes(group),reason:capableGroups.includes(group)?"Adapter supports a subset of this group; see supplied leaf dispositions":"No native representation for this group in this adapter"})),summary:{totalSemanticLeaves:entries.length,consumed:count("consumed"),normalized:count("normalized"),overridden:count("overridden"),targetSpecific:count("target-specific"),unsupported:count("unsupported"),generatedDefaultsCount:generatedDefaults.length},digest:""};
  const {digest,...projection}=report;report.digest=computeRawSourceSha256("tf-paired-mapping-report-v2\n"+canonicalizeProfileV2(projection));

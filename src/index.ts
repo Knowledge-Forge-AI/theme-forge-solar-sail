@@ -60,6 +60,36 @@ export {
 export { parseThemeJson } from "./input.js";
 export { describeGenerationInvocation } from "./identity.js";
 
+export {
+  MATERIAL_ADAPTER_NAME,
+  MATERIAL_ADAPTER_VERSION,
+  MATERIAL_DESCRIPTOR_SCHEMA,
+  MATERIAL_SCHEMA_VERSION,
+  type GenerateMaterialSidecarOptions,
+  type MaterialDescriptorV1,
+  type MaterialFallbackPolicy,
+  type MaterialModeV1,
+  type MaterialPolicyV1,
+  type MaterialReducedTransparency,
+  type MaterialSidecarResult,
+  type MaterialSidecarV1,
+} from "./material-types.js";
+
+export {
+  MaterialSidecarValidationError,
+  validateMaterialInput,
+  validateMaterialPolicy,
+  validateExpectedSourceProfileSha256,
+  materialHasAuthoredLeaves,
+  type MaterialValidationCode,
+} from "./material-validator.js";
+
+export {
+  compileMaterialSidecar,
+  type MaterialCompilationInput,
+} from "./material-compiler.js";
+export { generateMaterialSidecar } from "./material-emitter.js";
+
 // Additive versioned paired contract; legacy entrypoints retain their identity domains.
 export {
   PAIRED_PROFILE_V2_SCHEMA_VERSION, MAPPING_REPORT_V2_SCHEMA_VERSION,
@@ -70,4 +100,7 @@ export {
   type PairedProfileV2, type BoundPairedProfileV2, type MappingReportV2,
   type StellarLoomMappingOptionsV2, type MigrationResult, type MigrationLoss,
   type RecipeResult,
+  compilePairedV2SolarMaterial,
+  type PairedV2SolarMaterialOptions, type PairedV2SolarMaterialResult,
+  type SolarMaterialMappingReceiptV1,
 } from "./paired-v2/index.js";
