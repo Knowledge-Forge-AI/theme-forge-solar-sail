@@ -35,6 +35,19 @@ import {
 import { deepFreeze } from "./normalize.js";
 import { StaleProvenanceV2Error, PairedProfileV2Error, ERROR_CODES } from "./errors.js";
 
+/**
+ * The adapter-side snapshot is intentionally not part of the public paired-v2
+ * index.  It is the identity-bearing boundary shared by the bound factory and
+ * the compound Solar material adapter; a copied or structurally forged bound
+ * object cannot manufacture one.
+ */
+export interface GenuineBoundProfileSnapshotV2 {
+  readonly profile: PairedProfileV2;
+  readonly provenance: Readonly<ProfileProvenanceV2>;
+}
+
+const genuineBoundSnapshots = new WeakMap<object, GenuineBoundProfileSnapshotV2>();
+
 function createBoundInstance(
   profile: PairedProfileV2,
   provenance: ProfileProvenanceV2
@@ -42,7 +55,7 @@ function createBoundInstance(
   const frozenProfile = deepFreeze(JSON.parse(JSON.stringify(profile))) as PairedProfileV2;
   const frozenProvenance = Object.freeze({ ...provenance });
 
-  return {
+  const bound: BoundPairedProfileV2 = {
     profile: frozenProfile,
     provenance: frozenProvenance,
 
@@ -124,6 +137,27 @@ function createBoundInstance(
       });
     },
   };
+
+  const snapshot = Object.freeze({
+    profile: frozenProfile,
+    provenance: frozenProvenance,
+  });
+  genuineBoundSnapshots.set(bound, snapshot);
+  return bound;
+}
+
+/**
+ * Returns the identity-bearing snapshot for a bound object created by this
+ * module, or undefined for copies and caller-shaped lookalikes.
+ *
+ * This helper is exported from the implementation module only.  It is not
+ * re-exported by the public paired-v2 index.
+ */
+export function getGenuineBoundProfileSnapshotV2(
+  value: unknown
+): GenuineBoundProfileSnapshotV2 | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  return genuineBoundSnapshots.get(value);
 }
 
 export interface BindSourceProfileOptionsV2 {

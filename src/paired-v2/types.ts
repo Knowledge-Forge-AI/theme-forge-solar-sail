@@ -1,16 +1,17 @@
 /**
  * TFSB71B2 Paired Profile v2 Schema Types
  *
- * Strict neutral nine-group v2 schema:
+ * Strict neutral ten-group v2 schema:
  * 1. color: light/dark (19 required neutral roles, 4 optional interaction roles)
  * 2. typography: body/heading/ui/code (family, size, lineHeight)
  * 3. radius: control/surface/overlay
  * 4. spacing: base, density ("compact" | "comfortable" | "spacious")
  * 5. elevation: emphasis ("flat" | "raised"), borderWidth, borderStyle ("solid" | "dashed" | "dotted")
- * 6. focus: color (light/dark), width, offset
- * 7. code: syntax (light/dark 11 categories), frame ("editor" | "terminal" | "plain"), copy ("standard" | "minimal")
- * 8. reading: measure
- * 9. navigation: prominence ("quiet" | "balanced" | "strong"), density ("compact" | "comfortable" | "spacious")
+ * 6. material: light/dark panelAlpha, borderAlpha, blur, saturation, reducedTransparency
+ * 7. focus: color (light/dark), width, offset
+ * 8. code: syntax (light/dark 11 categories), frame ("editor" | "terminal" | "plain"), copy ("standard" | "minimal")
+ * 9. reading: measure
+ * 10. navigation: prominence ("quiet" | "balanced" | "strong"), density ("compact" | "comfortable" | "spacious")
  *
  * targetOverrides: version: "v2", solarSail, loom, syntax.
  *
@@ -32,6 +33,9 @@ export type {
   SpacingDensityV2,
   SpacingV2,
   ElevationV2,
+  ReducedTransparencyV2,
+  MaterialModeV2,
+  MaterialV2,
   FocusV2,
   SyntaxCategoryName,
   PartialSyntaxCategories,
