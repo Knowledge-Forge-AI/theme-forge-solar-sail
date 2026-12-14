@@ -1,0 +1,28 @@
+schema = "rs9.project.v1alpha1"
+
+[project]
+id = "theme-forge-solar-sail"
+name = "Theme Forge Solar Sail"
+repository = "Knowledge-Forge-AI/theme-forge-solar-sail"
+family = "theme-forge"
+summary = "Deterministic theme compiler for Tailwind CSS v4 and shadcn/ui"
+
+[license]
+expression = "AGPL-3.0-or-later"
+source = "tagged-repository"
+files = ["LICENSE", "NOTICE", "COMMERCIAL-LICENSE.md"]
+
+[runtime]
+kind = "node"
+constraint = ">=22"
+
+[[commands]]
+name = "tfss"
+interface = "cli"
+
+[[checks]]
+id = "version"
+argv = ["tfss", "--version"]
+expect-exit = 0
+expect-stdout-contains = "{version}"
+requires-display = false

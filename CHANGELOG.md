@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-14
+
 - Add optional math and code editor features. A theme turns them on with
   `features: { math: true, editor: { syntax: { light, dark } } }`; a theme
   without `features` generates exactly what it did before. Math ships
@@ -30,9 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and profiles without material generate exactly what they did before.
 - Vendor Theme Forge Odysseus `3f59cac`, which adds the optional `material`
   group to the paired-v2 profile core.
-
-## [0.4.0]
-
+- Add the RS9 release configuration (`.rs9/`: GitHub Release plus npm, with
+  the `npm-package-archive.v1alpha1` evidence profile) and
+  `tools/release-assets.mjs`, which assembles the release from a clean tag
+  checkout and the promotion's CI evidence: the CI-packed npm tarball, the
+  source archive, SBOMs and receipts, `PROVENANCE.json`, `NOTICE` and
+  `SHA256SUMS`.
 - Use the vendored Theme Forge Odysseus 0.1.0 library (`src/vendor/odysseus`,
   pinned by `VENDOR.json`) for color contrast, canonical JSON and digests,
   member path checks, license text, safe JSON parsing, font-stack checks and
